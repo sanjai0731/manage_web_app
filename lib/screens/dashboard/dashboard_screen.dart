@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../data/app_data.dart';
+import '../../utils/locator.dart';
 import '../../utils/responsive.dart';
 import 'dashboard_filter_screen.dart';
 class DashboardScreen extends StatefulWidget {
@@ -184,7 +185,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     final wide = MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
 
-    final chartCard = Container(
+    final chartCard = locator(
+      'dashboard_chart_card',
+      container: true,
+      child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: card(),
                 child: Column(
@@ -193,20 +197,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text("Sales, Profit & Expense"),
-                        DropdownButton<String>(
+                        locator('dashboard_chart_title', header: true,
+                            child: const Text("Sales, Profit & Expense")),
+                        locator(
+                          'dashboard_range_dropdown',
+                          label: 'Chart range',
+                          child: DropdownButton<String>(
                           value: selectedRange,
                           items: ["Weekly","Monthly"]
                               .map((e)=>DropdownMenuItem(value:e,child:Text(e)))
                               .toList(),
                           onChanged:(v)=>setState(()=>selectedRange=v!),
-                        )
+                        ))
                       ],
                     ),
     
                     const SizedBox(height: 10),
     
-                    SizedBox(
+                    locator(
+                      'dashboard_chart',
+                      label: 'Bar chart of sales, profit and expense',
+                      image: true,
+                      child: SizedBox(
                       height: wide ? 320 : 210,
                       child: BarChart(
                         BarChartData(
@@ -273,15 +285,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       ),
                     ),
+                    ),
                   ],
                 ),
-              );
+              ),
+    );
 
     final recentActivity = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text("Recent Activity",
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+        locator('dashboard_recent_title', header: true,
+            child: const Text("Recent Activity",
+                  style: TextStyle(fontWeight: FontWeight.bold))),
     
               const SizedBox(height: 8),
     
@@ -292,7 +307,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 final total = items.fold<double>(
                     0,(s,e)=> s + (e["amount"] as num).toDouble());
     
-                return Container(
+                return locator(
+                  'dashboard_recent_item_$date',
+                  container: true,
+                  child: Container(
                   margin: const EdgeInsets.only(bottom: 8),
                   decoration: card(),
                   child: ExpansionTile(
@@ -316,7 +334,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       )
                     ],
                   ),
-                );
+                ));
               }),
       ],
     );
@@ -329,7 +347,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
 
           // ✅ TOP CARD
-          Container(
+          locator(
+            'dashboard_today_card',
+            container: true,
+            child: Container(
             padding: const EdgeInsets.all(16),
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -340,17 +361,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text("Today's Profit", style: TextStyle(color: Colors.white70)),
-                Text(
+                locator('dashboard_today_profit_title',
+                    child: const Text("Today's Profit", style: TextStyle(color: Colors.white70))),
+                locator('dashboard_today_profit_value',
+                  child: Text(
                   "₹ ${(getTodaySales() - todayExpense()).toStringAsFixed(0)}",
                   style: const TextStyle(color: Colors.white,fontSize: 22,fontWeight: FontWeight.bold),
-                ),
-                Text("Today's Expense ₹ ${todayExpense()}",
-                    style: const TextStyle(color: Colors.white70)),
-                Text("Today's Sales ₹ ${getTodaySales()}",
-                    style: const TextStyle(color: Colors.white70)),
+                )),
+                locator('dashboard_today_expense_value',
+                  child: Text("Today's Expense ₹ ${todayExpense()}",
+                    style: const TextStyle(color: Colors.white70))),
+                locator('dashboard_today_sales_value',
+                  child: Text("Today's Sales ₹ ${getTodaySales()}",
+                    style: const TextStyle(color: Colors.white70))),
               ],
             ),
+          ),
           ),
 
           const SizedBox(height: 10),
@@ -358,11 +384,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
           // ✅ METRICS
           Row(
             children: [
-              Expanded(child: metric("Total Sales", totalSales, Colors.blue)),
+              Expanded(child: metric("dashboard_total_sales", "Total Sales", totalSales, Colors.blue)),
               const SizedBox(width: 8),
-              Expanded(child: metric("Total Expense", totalExpense, Colors.red)),
+              Expanded(child: metric("dashboard_total_expense", "Total Expense", totalExpense, Colors.red)),
               const SizedBox(width: 8),
-              Expanded(child: metric("Total Profit", totalSales - totalExpense, Colors.green)),
+              Expanded(child: metric("dashboard_total_profit", "Total Profit", totalSales - totalExpense, Colors.green)),
             ],
           ),
 
@@ -371,7 +397,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           // ✅ ACTIONS
           Row(
             children: [
-              Expanded(child: action(Icons.leave_bags_at_home, "leave")),
+              Expanded(child: action("dashboard_action_leave", Icons.leave_bags_at_home, "leave")),
               const SizedBox(width: 8),
               Expanded(
                 child: GestureDetector(
@@ -389,13 +415,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   },
 
                   child: action(
+                    "dashboard_action_filter",
                     Icons.filter_alt,
                     "Filter",
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-              Expanded(child: action(Icons.shopping_cart, "Orders")),
+              Expanded(child: action("dashboard_action_orders", Icons.shopping_cart, "Orders")),
             ],
           ),
 
@@ -421,33 +448,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget metric(String title, double value, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: card(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title),
-          const SizedBox(height: 4),
-          Text("₹${value.toStringAsFixed(0)}",
-              style: TextStyle(color: color, fontWeight: FontWeight.bold)),
-        ],
+  Widget metric(String id, String title, double value, Color color) {
+    return locator(
+      '${id}_card',
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: card(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            locator('${id}_title', child: Text(title)),
+            const SizedBox(height: 4),
+            locator(
+              '${id}_value',
+              child: Text("₹${value.toStringAsFixed(0)}",
+                  style: TextStyle(color: color, fontWeight: FontWeight.bold)),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget action(IconData icon, String text) {
-    return Container(
-      height: 65,
-      decoration: card(),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: Colors.blue),
-          const SizedBox(height: 4),
-          Text(text),
-        ],
+  Widget action(String id, IconData icon, String text) {
+    return locator(
+      id,
+      label: text,
+      button: true,
+      container: true,
+      child: ExcludeSemantics(
+        child: Container(
+          height: 65,
+          decoration: card(),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: Colors.blue),
+              const SizedBox(height: 4),
+              Text(text),
+            ],
+          ),
+        ),
       ),
     );
   }

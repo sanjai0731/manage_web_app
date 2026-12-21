@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../utils/locator.dart';
 import '../utils/responsive.dart';
 import 'credit/credit_screen.dart';
 import 'dashboard/dashboard_screen.dart';
@@ -25,6 +26,9 @@ class _MainNavigationState extends State<MainNavigation> {
     (Icons.credit_card, 'Credit'),
     (Icons.shopping_cart, 'Orders'),
   ];
+
+  /// Test locator for a menu entry, e.g. `nav_dashboard`, `nav_orders`.
+  static String _navId(String name) => 'nav_${name.toLowerCase()}';
 
   @override
   void initState() {
@@ -59,7 +63,10 @@ class _MainNavigationState extends State<MainNavigation> {
           onDestinationSelected: _select,
           destinations: [
             for (final item in _items)
-              NavigationDestination(icon: Icon(item.$1), label: item.$2),
+              NavigationDestination(
+                icon: locator(_navId(item.$2), child: Icon(item.$1)),
+                label: item.$2,
+              ),
           ],
         ),
       );
@@ -92,9 +99,14 @@ class _MainNavigationState extends State<MainNavigation> {
               padding: const EdgeInsets.symmetric(vertical: 20),
               child: Column(
                 children: [
-                  const CircleAvatar(
-                    radius: 28,
-                    backgroundImage: AssetImage('lib/images/Image.jpg'),
+                  locator(
+                    'nav_logo',
+                    label: 'Ajai Tiffen Center logo',
+                    image: true,
+                    child: const CircleAvatar(
+                      radius: 28,
+                      backgroundImage: AssetImage('lib/images/Image.jpg'),
+                    ),
                   ),
                   if (extended) ...[
                     const SizedBox(height: 10),
@@ -115,7 +127,7 @@ class _MainNavigationState extends State<MainNavigation> {
             destinations: [
               for (final item in _items)
                 NavigationRailDestination(
-                  icon: Icon(item.$1),
+                  icon: locator(_navId(item.$2), child: Icon(item.$1)),
                   label: Text(item.$2),
                 ),
             ],
