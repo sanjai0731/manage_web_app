@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../utils/locator.dart';
 import '../main_navigation.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -27,7 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _showMessage(String text) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(text)),
+      SnackBar(content: locator('login_message', child: Text(text))),
     );
   }
 
@@ -77,66 +78,82 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       // Logo
-                      Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: const Color(0xFFFFD700),
-                            width: 4,
+                      locator(
+                        'login_logo',
+                        label: 'Ajai Tiffen Center logo',
+                        image: true,
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: const Color(0xFFFFD700),
+                              width: 4,
+                            ),
                           ),
-                        ),
-                        child: CircleAvatar(
-                          radius: compact ? 70 : 90,
-                          backgroundImage:
-                              const AssetImage('lib/images/Image.jpg'),
+                          child: CircleAvatar(
+                            radius: compact ? 70 : 90,
+                            backgroundImage: const AssetImage(
+                              'lib/images/Image.jpg',
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Text(
-                        "AJAI TIFFEN CENTER",
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.cinzel(
-                          color: const Color(0xFFFFD700),
-                          fontSize: compact ? 26 : 34,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: compact ? 2 : 3,
-                          shadows: const [
-                            Shadow(
-                              color: Colors.black54,
-                              blurRadius: 8,
-                              offset: Offset(2, 2),
-                            ),
-                          ],
+                      locator(
+                        'login_title',
+                        header: true,
+                        child: Text(
+                          "AJAI TIFFEN CENTER",
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.cinzel(
+                            color: const Color(0xFFFFD700),
+                            fontSize: compact ? 26 : 34,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: compact ? 2 : 3,
+                            shadows: const [
+                              Shadow(
+                                color: Colors.black54,
+                                blurRadius: 8,
+                                offset: Offset(2, 2),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Text(
-                        "Fresh • Homestyle • South Indian Cuisine",
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.lato(
-                          color: Colors.white,
-                          fontSize: compact ? 14 : 17,
-                          letterSpacing: 1,
-                          fontWeight: FontWeight.w600,
+                      locator(
+                        'login_tagline',
+                        child: Text(
+                          "Fresh • Homestyle • South Indian Cuisine",
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.lato(
+                            color: Colors.white,
+                            fontSize: compact ? 14 : 17,
+                            letterSpacing: 1,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 30),
 
                       // Username
-                      TextField(
-                        controller: usernameController,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.username],
-                        onSubmitted: (_) => _passwordFocus.requestFocus(),
-                        decoration: InputDecoration(
-                          hintText: "Username",
-                          prefixIcon: const Icon(Icons.person),
-                          filled: true,
-                          fillColor: Colors.white,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide.none,
+                      locator(
+                        'login_username_input',
+                        child: TextField(
+                          controller: usernameController,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.username],
+                          onSubmitted: (_) => _passwordFocus.requestFocus(),
+                          decoration: InputDecoration(
+                            hintText: "Username",
+                            prefixIcon: const Icon(Icons.person),
+                            filled: true,
+                            fillColor: Colors.white,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: BorderSide.none,
+                            ),
                           ),
                         ),
                       ),
@@ -144,33 +161,43 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 15),
 
                       // Password (Enter key submits the form)
-                      TextField(
-                        controller: passwordController,
-                        focusNode: _passwordFocus,
-                        obscureText: _obscurePassword,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const [AutofillHints.password],
-                        onSubmitted: (_) => _login(),
-                        decoration: InputDecoration(
-                          hintText: "Password",
-                          prefixIcon: const Icon(Icons.lock),
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility
-                                  : Icons.visibility_off,
+                      locator(
+                        'login_password_input',
+                        child: TextField(
+                          controller: passwordController,
+                          focusNode: _passwordFocus,
+                          obscureText: _obscurePassword,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: const [AutofillHints.password],
+                          onSubmitted: (_) => _login(),
+                          decoration: InputDecoration(
+                            hintText: "Password",
+                            prefixIcon: const Icon(Icons.lock),
+                            suffixIcon: locator(
+                              'login_password_toggle',
+                              label: _obscurePassword
+                                  ? 'Show password'
+                                  : 'Hide password',
+                              button: true,
+                              child: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility
+                                      : Icons.visibility_off,
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    _obscurePassword = !_obscurePassword;
+                                  });
+                                },
+                              ),
                             ),
-                            onPressed: () {
-                              setState(() {
-                                _obscurePassword = !_obscurePassword;
-                              });
-                            },
-                          ),
-                          filled: true,
-                          fillColor: Colors.white,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide.none,
+                            filled: true,
+                            fillColor: Colors.white,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: BorderSide.none,
+                            ),
                           ),
                         ),
                       ),
@@ -181,23 +208,27 @@ class _LoginScreenState extends State<LoginScreen> {
                       SizedBox(
                         width: double.infinity,
                         height: 50,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            elevation: 8,
-                            shadowColor: Colors.black54,
-                            backgroundColor: const Color(0xFFFFD700),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
+                        child: locator(
+                          'login_button',
+                          button: true,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              elevation: 8,
+                              shadowColor: Colors.black54,
+                              backgroundColor: const Color(0xFFFFD700),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
                             ),
-                          ),
-                          onPressed: _login,
-                          child: const Text(
-                            "LOGIN",
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.5,
+                            onPressed: _login,
+                            child: const Text(
+                              "LOGIN",
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.5,
+                              ),
                             ),
                           ),
                         ),
