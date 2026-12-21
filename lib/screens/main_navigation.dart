@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:manage_web_app/screens/credit/credit_screen.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../utils/responsive.dart';
+import 'credit/credit_screen.dart';
 import 'dashboard/dashboard_screen.dart';
-import 'expense/expense_screen.dart';
 import 'employee/employee_screen.dart';
+import 'expense/expense_screen.dart';
 import 'orders/orders_screen.dart';
 
 class MainNavigation extends StatefulWidget {
@@ -15,66 +18,109 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int selectedIndex = 0;
 
+  static const _items = [
+    (Icons.dashboard, 'Dashboard'),
+    (Icons.money, 'Expense'),
+    (Icons.people, 'Employee'),
+    (Icons.credit_card, 'Credit'),
+    (Icons.shopping_cart, 'Orders'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    // Centre and limit the app width on very large monitors once logged in.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      appFrameEnabled.value = true;
+    });
+  }
+
+  void _select(int index) => setState(() => selectedIndex = index);
+
   @override
   Widget build(BuildContext context) {
     final screens = [
-      DashboardScreen(
-        onTabChange: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
-        },
-      ),
-
+      DashboardScreen(onTabChange: _select),
       ExpenseScreen(),
-
-      // ✅ Employee Module
       const EmployeeScreen(),
-
-      // ✅ Temporary Screens
       const CreditScreen(),
-
       const OrdersScreen(),
-     
     ];
 
+    final width = MediaQuery.sizeOf(context).width;
+    final useSideMenu = width >= Breakpoints.tablet;
+
+    if (!useSideMenu) {
+      // Phone layout: bottom navigation bar.
+      return Scaffold(
+        body: screens[selectedIndex],
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: selectedIndex,
+          onDestinationSelected: _select,
+          destinations: [
+            for (final item in _items)
+              NavigationDestination(icon: Icon(item.$1), label: item.$2),
+          ],
+        ),
+      );
+    }
+
+    // Tablet / desktop layout: side menu.
+    final extended = width >= Breakpoints.wideDesktop;
+
     return Scaffold(
-      body: screens[selectedIndex],
-
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedIndex,
-
-        onDestinationSelected: (index) {
-          setState(() {
-            selectedIndex = index;
-          });
-        },
-
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard),
-            label: "Dashboard",
+      body: Row(
+        children: [
+          NavigationRail(
+            extended: extended,
+            minExtendedWidth: 220,
+            selectedIndex: selectedIndex,
+            onDestinationSelected: _select,
+            labelType: extended
+                ? NavigationRailLabelType.none
+                : NavigationRailLabelType.all,
+            backgroundColor: const Color(0xFF0F2A44),
+            indicatorColor: const Color(0xFFFFD700),
+            selectedIconTheme: const IconThemeData(color: Color(0xFF0F2A44)),
+            unselectedIconTheme: const IconThemeData(color: Colors.white70),
+            selectedLabelTextStyle: const TextStyle(
+              color: Color(0xFFFFD700),
+              fontWeight: FontWeight.w600,
+            ),
+            unselectedLabelTextStyle: const TextStyle(color: Colors.white70),
+            leading: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              child: Column(
+                children: [
+                  const CircleAvatar(
+                    radius: 28,
+                    backgroundImage: AssetImage('lib/images/Image.jpg'),
+                  ),
+                  if (extended) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      'AJAI TIFFEN\nCENTER',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.cinzel(
+                        color: const Color(0xFFFFD700),
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 2,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            destinations: [
+              for (final item in _items)
+                NavigationRailDestination(
+                  icon: Icon(item.$1),
+                  label: Text(item.$2),
+                ),
+            ],
           ),
-
-          NavigationDestination(
-            icon: Icon(Icons.money),
-            label: "Expense",
-          ),
-
-          NavigationDestination(
-            icon: Icon(Icons.people),
-            label: "Employee",
-          ),
-
-          NavigationDestination(
-            icon: Icon(Icons.credit_card),
-            label: "Credit",
-          ),
-
-          NavigationDestination(
-            icon: Icon(Icons.shopping_cart),
-            label: "Orders",
-          ),
+          Expanded(child: screens[selectedIndex]),
         ],
       ),
     );

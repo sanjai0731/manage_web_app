@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../data/app_data.dart';
+import '../../utils/responsive.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -57,7 +58,7 @@ class _OrdersScreenState
               content:
                   SingleChildScrollView(
                 child: SizedBox(
-                  width: 400,
+                  width: dialogWidth(context, 400),
 
                   child: Column(
                     mainAxisSize:
@@ -826,7 +827,7 @@ class _OrdersScreenState
                                       ),
 
                                       content: SizedBox(
-                                        width: 350,
+                                        width: dialogWidth(context, 350),
 
                                         child: Column(
                                           mainAxisSize: MainAxisSize.min,

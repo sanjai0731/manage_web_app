@@ -1,12 +1,12 @@
 {
-    "name": "manage_app",
-    "short_name": "manage_app",
+    "name": "Ajai Tiffen Center",
+    "short_name": "Ajai Tiffen",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#0F2A44",
+    "theme_color": "#0F2A44",
+    "description": "Ajai Tiffen Center management app",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

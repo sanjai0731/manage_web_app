@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../data/app_data.dart';
+import '../../utils/responsive.dart';
 import 'dashboard_filter_screen.dart';
 class DashboardScreen extends StatefulWidget {
   final Function(int) onTabChange;
@@ -181,6 +182,145 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     keys = keys.take(3).toList();
 
+    final wide = MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
+
+    final chartCard = Container(
+                padding: const EdgeInsets.all(12),
+                decoration: card(),
+                child: Column(
+                  children: [
+    
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text("Sales, Profit & Expense"),
+                        DropdownButton<String>(
+                          value: selectedRange,
+                          items: ["Weekly","Monthly"]
+                              .map((e)=>DropdownMenuItem(value:e,child:Text(e)))
+                              .toList(),
+                          onChanged:(v)=>setState(()=>selectedRange=v!),
+                        )
+                      ],
+                    ),
+    
+                    const SizedBox(height: 10),
+    
+                    SizedBox(
+                      height: wide ? 320 : 210,
+                      child: BarChart(
+                        BarChartData(
+                          maxY: getMaxY(data, labels),
+                          barGroups: buildBars(labels, data),
+                          borderData: FlBorderData(show: false),
+    
+                          titlesData: FlTitlesData(
+                            topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            leftTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                reservedSize: 40,
+                                getTitlesWidget: (v, _) => Text(formatAmount(v)),
+                              ),
+                            ),
+                            bottomTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                getTitlesWidget: (v, _) {
+                                  if (v.toInt() >= labels.length) return const SizedBox();
+                                  return Text(labels[v.toInt()]);
+                                },
+                              ),
+                            ),
+                          ),
+    
+                          // ✅ ✅ IMPROVED TOOLTIP
+                          barTouchData: BarTouchData(
+                            enabled: true,
+                            touchTooltipData: BarTouchTooltipData(
+                              tooltipMargin: 10,
+                      
+                              getTooltipColor: (_) => const Color(0xFF4B5563),
+    
+                              
+                              tooltipPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+    
+                              getTooltipItem: (group, _, rod, rodIndex) {
+    
+                                final date = labels[group.x];
+                                final expense = data[date]!;
+    
+                                double sales = selectedRange == "Weekly"
+                                    ? getSalesForLabel(date)
+                                    : getSalesForMonth(date);
+    
+                                final profit = sales - expense;
+    
+                                return BarTooltipItem(
+                                  "$date\n"
+                                  "Sales: ₹${formatAmount(sales)}\n"
+                                  "Profit: ₹${formatAmount(profit)}\n"
+                                  "Expense: ₹${formatAmount(expense)}",
+                                  const TextStyle(color: Colors.white, fontSize: 12, height: 1.5),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+
+    final recentActivity = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text("Recent Activity",
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+    
+              const SizedBox(height: 8),
+    
+              ...keys.map((date){
+    
+                final items = grouped[date]!;
+    
+                final total = items.fold<double>(
+                    0,(s,e)=> s + (e["amount"] as num).toDouble());
+    
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  decoration: card(),
+                  child: ExpansionTile(
+                    title: Text(date),
+                    children: [
+                      ...items.map((e)=>ListTile(
+                        dense:true,
+                        title: Text(e["category"]),
+                        trailing: Text("- ₹${e["amount"]}",
+                            style: const TextStyle(color: Colors.red)),
+                      )),
+                      Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text("Total"),
+                            Text("₹$total"),
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
+                );
+              }),
+      ],
+    );
+
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
 
@@ -261,140 +401,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
           const SizedBox(height: 10),
 
-          // ✅ GRAPH WITH ✅ NEW TOOLTIP
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: card(),
-            child: Column(
+          // Chart and recent activity: side by side on wide screens
+          if (wide)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text("Sales, Profit & Expense"),
-                    DropdownButton<String>(
-                      value: selectedRange,
-                      items: ["Weekly","Monthly"]
-                          .map((e)=>DropdownMenuItem(value:e,child:Text(e)))
-                          .toList(),
-                      onChanged:(v)=>setState(()=>selectedRange=v!),
-                    )
-                  ],
-                ),
-
-                const SizedBox(height: 10),
-
-                SizedBox(
-                  height: 210,
-                  child: BarChart(
-                    BarChartData(
-                      maxY: getMaxY(data, labels),
-                      barGroups: buildBars(labels, data),
-                      borderData: FlBorderData(show: false),
-
-                      titlesData: FlTitlesData(
-                        topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        leftTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            reservedSize: 40,
-                            getTitlesWidget: (v, _) => Text(formatAmount(v)),
-                          ),
-                        ),
-                        bottomTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            getTitlesWidget: (v, _) {
-                              if (v.toInt() >= labels.length) return const SizedBox();
-                              return Text(labels[v.toInt()]);
-                            },
-                          ),
-                        ),
-                      ),
-
-                      // ✅ ✅ IMPROVED TOOLTIP
-                      barTouchData: BarTouchData(
-                        enabled: true,
-                        touchTooltipData: BarTouchTooltipData(
-                          tooltipMargin: 10,
-                  
-                          getTooltipColor: (_) => const Color(0xFF4B5563),
-
-                          
-                          tooltipPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-
-                          getTooltipItem: (group, _, rod, rodIndex) {
-
-                            final date = labels[group.x];
-                            final expense = data[date]!;
-
-                            double sales = selectedRange == "Weekly"
-                                ? getSalesForLabel(date)
-                                : getSalesForMonth(date);
-
-                            final profit = sales - expense;
-
-                            return BarTooltipItem(
-                              "$date\n"
-                              "Sales: ₹${formatAmount(sales)}\n"
-                              "Profit: ₹${formatAmount(profit)}\n"
-                              "Expense: ₹${formatAmount(expense)}",
-                              const TextStyle(color: Colors.white, fontSize: 12, height: 1.5),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                Expanded(flex: 3, child: chartCard),
+                const SizedBox(width: 16),
+                Expanded(flex: 2, child: recentActivity),
               ],
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          const Text("Recent Activity",
-              style: TextStyle(fontWeight: FontWeight.bold)),
-
-          const SizedBox(height: 8),
-
-          ...keys.map((date){
-
-            final items = grouped[date]!;
-
-            final total = items.fold<double>(
-                0,(s,e)=> s + (e["amount"] as num).toDouble());
-
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: card(),
-              child: ExpansionTile(
-                title: Text(date),
-                children: [
-                  ...items.map((e)=>ListTile(
-                    dense:true,
-                    title: Text(e["category"]),
-                    trailing: Text("- ₹${e["amount"]}",
-                        style: const TextStyle(color: Colors.red)),
-                  )),
-                  Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text("Total"),
-                        Text("₹$total"),
-                      ],
-                    ),
-                  )
-                ],
-              ),
-            );
-          }),
+            )
+          else ...[
+            chartCard,
+            const SizedBox(height: 12),
+            recentActivity,
+          ],
         ],
       ),
     );
