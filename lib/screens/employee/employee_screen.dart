@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../../utils/responsive.dart';
 import 'package:hive/hive.dart';
 import 'package:manage_web_app/screens/employee/employee_salary_screen.dart';
 import '../../data/app_data.dart';
@@ -312,7 +313,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
 
           const SizedBox(height: 12),
 
-          ...AppData.employees.map((emp) {
+          ColumnsLayout(children: AppData.employees.map((emp) {
 
             return Container(
               margin: const EdgeInsets.only(bottom: 14),
@@ -439,7 +440,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
               ),
             );
 
-          }).toList(),
+          }).toList()),
 
           const SizedBox(height: 90),
         ],

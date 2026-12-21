@@ -62,3 +62,61 @@ class AppFrame extends StatelessWidget {
     );
   }
 }
+
+/// Lays [children] out in 1, 2 or 3 columns depending on the available width,
+/// so lists use the space on wide screens. Items keep their own height and are
+/// dealt out left-to-right, row by row. On phones it is a plain single column.
+class ColumnsLayout extends StatelessWidget {
+  final List<Widget> children;
+
+  /// Narrowest a column may get before the layout drops to fewer columns.
+  final double minColumnWidth;
+
+  final int maxColumns;
+  final double spacing;
+
+  const ColumnsLayout({
+    super.key,
+    required this.children,
+    this.minColumnWidth = 420,
+    this.maxColumns = 3,
+    this.spacing = 16,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = ((constraints.maxWidth + spacing) /
+                (minColumnWidth + spacing))
+            .floor()
+            .clamp(1, maxColumns);
+
+        if (columns == 1 || children.length < 2) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var c = 0; c < columns; c++) ...[
+              if (c > 0) SizedBox(width: spacing),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = c; i < children.length; i += columns)
+                      children[i],
+                  ],
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}

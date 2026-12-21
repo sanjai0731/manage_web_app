@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../utils/responsive.dart';
 import '../../data/app_data.dart';
 
 
@@ -392,9 +393,10 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
 
             // ✅ LIST
             Expanded(
-              child: ListView.builder(
-                itemCount: expenseList.length,
-                itemBuilder: (context, index) {
+              child: ListView(
+                children: [
+                  ColumnsLayout(
+                    children: List.generate(expenseList.length, (index) {
 
 
 
@@ -487,7 +489,9 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                       ),
                     ),
                   );
-                },
+                    }),
+                  ),
+                ],
               ),
             ),
           ],
