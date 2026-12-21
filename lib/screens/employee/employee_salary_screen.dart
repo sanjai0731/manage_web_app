@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import '../../data/app_data.dart';
+import '../../utils/responsive.dart';
 
 class EmployeeSalaryScreen extends StatefulWidget {
   final Map<String, dynamic> employee;
@@ -132,7 +133,7 @@ class _EmployeeSalaryScreenState
               ),
 
               content: SizedBox(
-                width: 450,
+                width: dialogWidth(context, 450),
 
                 child: SingleChildScrollView(
                   child: Column(
