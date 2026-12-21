@@ -494,12 +494,11 @@ class _OrdersScreenState
                 height: 15),
 
             Expanded(
-              child: ListView.builder(
-                itemCount:
-                    AppData.orders.length,
-
-                itemBuilder:
-                    (context, index) {
+              child: ListView(
+                children: [
+                  ColumnsLayout(
+                    minColumnWidth: 480,
+                    children: List.generate(AppData.orders.length, (index) {
 
                   final order =
                       AppData.orders[
@@ -891,7 +890,9 @@ class _OrdersScreenState
                       ),
                     ),
                   );
-                                },
+                    }),
+                  ),
+                ],
               ),
             ),
           ],

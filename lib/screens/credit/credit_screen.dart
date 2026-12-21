@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../../utils/responsive.dart';
 import 'package:manage_web_app/screens/credit/own_credit_screen.dart';
 import '../../data/app_data.dart';
 import 'credit_details_screen.dart';
@@ -173,7 +174,9 @@ class _CreditScreenState
         padding:
             const EdgeInsets.all(16),
 
-        child: Column(
+        child: ColumnsLayout(
+          minColumnWidth: 380,
+          maxColumns: 2,
           children: [
 
             creditCard(
