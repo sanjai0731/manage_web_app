@@ -1,6 +1,7 @@
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'data/app_data.dart';
@@ -9,6 +10,11 @@ import 'utils/responsive.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Keep Flutter's accessibility tree on from the start. It is what makes the
+  // named locators (see utils/locator.dart) appear as real elements in the
+  // browser, so tests and DevTools can find them without an extra click.
+  SemanticsBinding.instance.ensureSemantics();
 
   await Hive.initFlutter();
 
